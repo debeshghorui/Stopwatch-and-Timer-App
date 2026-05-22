@@ -120,15 +120,18 @@ function Timer() {
   const handleInputChange = (field, max) => (event) => {
     const digitsOnly = event.target.value.replace(/\D/g, '').slice(0, 2)
 
+    // Any manual edit means the user is configuring a brand-new timer.
+    setRemainingMs(0)
+    setInitialDurationMs(0)
+    setIsComplete(false)
+
     if (digitsOnly === '') {
       setInputs((prev) => ({ ...prev, [field]: '' }))
-      setIsComplete(false)
       return
     }
 
     const clamped = clamp(Number.parseInt(digitsOnly, 10), 0, max)
     setInputs((prev) => ({ ...prev, [field]: String(clamped) }))
-    setIsComplete(false)
   }
 
   const handleInputBlur = (field, max) => () => {
@@ -206,7 +209,9 @@ function Timer() {
       ? 'Counting Down'
       : remainingMs > 0
         ? 'Paused'
-        : 'Set a Time'
+        : inputDurationMs > 0
+          ? 'Ready'
+          : 'Set a Time'
 
   return (
     <article className="panel">
